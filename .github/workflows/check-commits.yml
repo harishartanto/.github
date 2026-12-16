@@ -1,0 +1,68 @@
+name: Check Commit Messages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      types:
+        description: Comma-separated list of allowed commit types
+        required: false
+        type: string
+        default: feat,fix,refactor,perf,style,docs,test,build,ci,chore,revert
+      max_length:
+        description: Maximum commit header length
+        required: false
+        type: number
+        default: 72
+      forbid_issue_prefix:
+        description: Optional private issue prefix to forbid (e.g., HAR)
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  check-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout shared validator
+        uses: actions/checkout@v4
+        with:
+          repository: harishartanto/.github
+          path: .commit-validator
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run validator unit tests (self repo)
+        if: github.repository == 'harishartanto/.github'
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Validate commit messages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          TYPES: ${{ inputs.types || 'feat,fix,refactor,perf,style,docs,test,build,ci,chore,revert' }}
+          MAX_LENGTH: ${{ inputs.max_length || 72 }}
+          FORBID_PREFIX: ${{ inputs.forbid_issue_prefix || '' }}
+        run: |
+          args=(--types "$TYPES" --max-length "$MAX_LENGTH")
+          if [ -n "$FORBID_PREFIX" ]; then
+            args+=(--forbid-issue-prefix "$FORBID_PREFIX")
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 .commit-validator/scripts/check_commit_messages.py "${args[@]}" "${PR_BASE}..${PR_HEAD}"
+          else
+            python3 .commit-validator/scripts/check_commit_messages.py "${args[@]}" --push "$PUSH_BEFORE" "$PUSH_AFTER"
+          fi
