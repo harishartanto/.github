@@ -150,7 +150,9 @@ Git history is read by people who only have the repository:
   "the decision doc", "section 6").
 - No session narrative or chat labels ("as agreed", "per review", "option 1",
   "plan B").
-- Do not mention AI agents, tools, or models in commit messages.
+- Do not credit AI agents, tools, or models, or describe their use in producing
+  the change. Name one only when it is the subject of the change (e.g.,
+  `docs: update Claude Code guidance in README.md`).
 - State the reason as a fact about the system, data, or constraint — not as a
   reference to where it was decided.
 - Use only terms defined in the repository or self-explanatory terms; restate
