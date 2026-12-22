@@ -74,7 +74,9 @@ The body may span multiple paragraphs.
   motivation, bug cause, external constraint, or rejected alternative).
 - Omit the body for small, self-evident changes (a typo fix, a single-line
   config tweak, or a straightforward rename).
-- Use normal sentence case and statement form (not imperative).
+- Use normal sentence case and write statements about the problem or reason.
+  Unlike the header, do not use the imperative (e.g., do not open with `Add`,
+  `Update`, or `Reflect`).
 - Scale body length with change complexity; explain intent and constraints
   rather than repeating the diff line by line.
 - Do not depend implicitly on a preceding commit (avoid wording like *"now
@@ -96,6 +98,14 @@ Bad:
 fix(parser): skip blank rows
 
 Now we filter empty rows as discussed earlier. Updated parser.py line 42.
+```
+
+Bad (imperative body restating *what* changed instead of *why*):
+
+```text
+fix(parser): skip blank rows before validating CSV columns
+
+Filter trailing empty lines and update the validator to skip them.
 ```
 
 ## Footers and breaking changes
