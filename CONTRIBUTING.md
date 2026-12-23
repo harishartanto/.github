@@ -43,7 +43,8 @@ The header is mandatory and must stay within **72 characters**.
   - `revert` — revert a previous commit (see [Correcting a commit](#correcting-a-commit))
 - **`(<scope>)`** (optional): short noun naming the affected module or area
   when it adds clarity (e.g., `fix(parser): ...`, `ci(lint): ...`); omit when
-  obvious.
+  obvious. Do not use spaces; join multiple words with a hyphen (e.g.,
+  `commit-hook`).
 - **`!`** (optional): append immediately before `:` to mark a breaking change
   (e.g., `feat!: ...`, `refactor(schema)!: ...`).
 - **`<summary>`** (mandatory):
